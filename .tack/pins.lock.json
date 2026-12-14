@@ -1,0 +1,26 @@
+{
+  "flake-parts": {
+    "lastModified": 1796169493,
+    "narHash": "sha256-Ljl9I/IJyDOIfWQtXod8f81JnDgc4HoveQrobekrtX4=",
+    "owner": "hercules-ci",
+    "repo": "flake-parts",
+    "rev": "63bf28d1422cb81de4e64a29cb4c7b92ca5d97fc",
+    "type": "github"
+  },
+  "import-tree": {
+    "lastModified": 1788467110,
+    "narHash": "sha256-ljEMTXP/rH0tOvDzc9gzwww6KcHRPRnEHzd9lK48V7s=",
+    "owner": "denful",
+    "repo": "import-tree",
+    "rev": "eb1b52eaecc57f7c136d07ae8a93e724dfecac46",
+    "type": "github"
+  },
+  "nixpkgs": {
+    "lastModified": 1788316716,
+    "narHash": "sha256-bc7rSpXIdn9QWGNqfWcPZWOhEVF8NoeAZkWq0XWnf/k=",
+    "owner": "NixOS",
+    "repo": "nixpkgs",
+    "rev": "3ed67ec0a4d3c7ab4ae1f04f8ee8df07bfa506a2",
+    "type": "github"
+  }
+}

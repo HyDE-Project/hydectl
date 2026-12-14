@@ -1,0 +1,16 @@
+# Each github pin names an exact revision, so `tack update` leaves it in place.
+# To upgrade one, edit its url and run `tack update <name>`.
+
+[tack]
+# Lets a project that pins hydectl with tack override these inputs.
+recomposable = true
+
+[inputs.nixpkgs]
+url = "github:NixOS/nixpkgs/3ed67ec0a4d3c7ab4ae1f04f8ee8df07bfa506a2"
+
+[inputs.flake-parts]
+url = "github:hercules-ci/flake-parts/63bf28d1422cb81de4e64a29cb4c7b92ca5d97fc"
+follows = { nixpkgs-lib = "nixpkgs" }
+
+[inputs.import-tree]
+url = "github:denful/import-tree/eb1b52eaecc57f7c136d07ae8a93e724dfecac46"

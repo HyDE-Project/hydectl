@@ -45,6 +45,26 @@ hydectl --help
 hydectl [command] --help
 ```
 
+## Nix
+
+```sh
+nix run github:ClementBobin/hydectl -- --help   # run it
+nix build                                       # build into ./result
+nix develop                                     # dev shell (or `direnv allow`)
+```
+
+The flake exposes `packages.default`, `overlays.default`, and a
+`programs.hydectl.enable` option through `nixosModules.default` and
+`homeModules.default`.
+
+Dependencies are pinned in `.tack/pins.toml`, not in a `flake.lock`, so a flake
+that depends on hydectl cannot override them with `follows`. To build hydectl
+with your own nixpkgs, use `overlays.default`.
+
+Each file under `nix/` is a flake-parts module. After changing `go.mod` or
+`go.sum`, update `vendorHash` in `nix/_package.nix`: set it to `lib.fakeHash`,
+run `nix build`, and copy the hash from the error.
+
 ## Contributing
 
 Contributions are welcome! Please see our [CONTRIBUTING.md](./CONTRIBUTING.md) file for details on:
