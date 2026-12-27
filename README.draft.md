@@ -31,7 +31,7 @@
 
 ## Features
 
-- **Theming:** Interactively select, import, and switch between themes.
+- **Theming:** Interactively select, import, switch between, and remove themes.
 - **Wallpapers:** A full-featured wallpaper manager with support for multiple backends (swww, mpvpaper), interactive selection (rofi), and multiple monitors.
 - **Interactive Config Editor:** A beautiful TUI for editing your configuration files, defined in a central registry.
 - **i3/Sway-like Tabs:** Group all windows on a workspace into a tabbed layout.
@@ -114,6 +114,10 @@ hydectl theme set "Catppuccin-Mocha"
 
 # Import themes from the hyde-gallery or a custom URL
 hydectl theme import --name "My Awesome Theme" --url "https://github.com/user/my-awesome-theme"
+
+# Permanently remove a theme, with --purge also its unused GTK, icon and cursor themes
+hydectl theme remove "My Awesome Theme"
+hydectl theme remove --purge "My Awesome Theme"
 ```
 
 ### Wallpaper Management

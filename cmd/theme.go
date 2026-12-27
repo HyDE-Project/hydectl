@@ -1,10 +1,16 @@
 package cmd
 
 import (
+	"bufio"
 	"fmt"
+	"os"
+	"strings"
 
 	"hydectl/internal/hydeshell"
+	"hydectl/internal/logger"
+	"hydectl/internal/theme"
 
+	"github.com/adrg/xdg"
 	"github.com/spf13/cobra"
 )
 
@@ -18,6 +24,9 @@ var (
 	previewText  string
 	themeName    string
 	themeURL     string
+	removeYes    bool
+	removeDryRun bool
+	removePurge  bool
 )
 
 // themeCmd represents the base command for theme operations
@@ -107,6 +116,60 @@ var themeImportCmd = &cobra.Command{
 	},
 }
 
+// themeRemoveCmd represents the "theme remove" command
+var themeRemoveCmd = &cobra.Command{
+	Use:   "remove [theme name]",
+	Short: "Remove an installed theme",
+	Long: `Permanently delete an installed theme. The active theme cannot be removed.
+A theme listed in HyDE's themepatcher.lst comes back when HyDE restores its themes.`,
+	Args: cobra.ExactArgs(1), // Ensure exactly one argument is provided
+	Run: func(cmd *cobra.Command, args []string) {
+		plan, err := theme.NewPlan(theme.Paths{
+			Home:       xdg.Home,
+			ConfigHome: xdg.ConfigHome,
+			DataHome:   xdg.DataHome,
+			StateHome:  xdg.StateHome,
+		}, args[0], removePurge)
+		if err != nil {
+			logger.Errorf("Error removing theme: %v", err)
+			fmt.Printf("Error removing theme: %v\n", err)
+			return
+		}
+
+		fmt.Printf("Delete permanently:\n  %s\n", plan.Dir)
+		for _, asset := range plan.Assets {
+			fmt.Printf("  %s\n", asset)
+		}
+		if len(plan.Kept) > 0 {
+			fmt.Println("Keep:")
+			for _, kept := range plan.Kept {
+				fmt.Printf("  %s (%s)\n", kept.Path, kept.Reason)
+			}
+		}
+		if removeDryRun {
+			return
+		}
+
+		if !removeYes {
+			fmt.Print("This cannot be undone. Continue? [y/N] ")
+			// A closed stdin reads as an empty answer, which means no
+			answer, _ := bufio.NewReader(os.Stdin).ReadString('\n')
+			answer = strings.ToLower(strings.TrimSpace(answer))
+			if answer != "y" && answer != "yes" {
+				fmt.Println("Cancelled, nothing was removed.")
+				return
+			}
+		}
+
+		if err := plan.Apply(); err != nil {
+			logger.Errorf("Error removing theme: %v", err)
+			fmt.Printf("Error removing theme: %v\n", err)
+			return
+		}
+		fmt.Printf("Removed theme: %s\n", plan.Theme)
+	},
+}
+
 func init() {
 	// Add subcommands to themeCmd
 	themeCmd.AddCommand(themeSelectCmd)
@@ -122,6 +185,12 @@ func init() {
 	themeImportCmd.Flags().StringVar(&themeURL, "url", "", "URL of the theme to import. Accepts a URL or a path to a local theme")
 	themeImportCmd.MarkFlagsRequiredTogether("name", "url")
 
+	// Add flags to themeRemoveCmd
+	themeRemoveCmd.Flags().BoolVarP(&removeYes, "yes", "y", false, "Do not ask for confirmation")
+	themeRemoveCmd.Flags().BoolVar(&removeDryRun, "dry-run", false, "Show what would be removed and exit")
+	themeRemoveCmd.Flags().BoolVar(&removePurge, "purge", false, "Also remove GTK, icon and cursor themes that nothing else uses")
+
 	themeCmd.AddCommand(themeImportCmd)
+	themeCmd.AddCommand(themeRemoveCmd)
 	rootCmd.AddCommand(themeCmd)
 }
